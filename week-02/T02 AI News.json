@@ -1,0 +1,533 @@
+{
+  "name": "T02 AI News",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        32
+      ],
+      "id": "29c73ec7-a414-4a42-889a-d82cc6e3ed94",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://huggingface.co/blog/feed.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        112
+      ],
+      "id": "14d6dbf2-2201-40d7-9221-920182294598",
+      "name": "RSS HuggingFace",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://hnrss.org/frontpage",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -48
+      ],
+      "id": "74ea04dd-0bc3-48f8-9621-f82f874b88f3",
+      "name": "RSS HackerNews",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.technologyreview.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -208
+      ],
+      "id": "e8021063-4f9f-4e5e-8985-fab8e750ca54",
+      "name": "RSS MIT",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://hn.algolia.com/api/v1/search_by_date",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "AI"
+            },
+            {
+              "name": "tags",
+              "value": "story"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        272
+      ],
+      "id": "d2ec86c0-78b3-41ef-94a9-e3762bcdc0f8",
+      "name": "HTTP HN AI"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        928,
+        -16
+      ],
+      "id": "cce2565d-b15c-498d-9ee1-95b114bcf9fe",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "hits",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        272
+      ],
+      "id": "f8203f16-bfed-448c-8743-2c8210a836dd",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fd76ab03-10f4-4f70-82d6-1185e20e5524",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "19fcd945-07ed-41ac-91f1-3205138e99d0",
+              "name": "link",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "91576c4e-9263-4a6a-bc46-04199c0ff2fd",
+              "name": "pubDate",
+              "value": "={{ $json.created_at }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        272
+      ],
+      "id": "c979fb80-7a68-4c13-9b12-f070000b8e66",
+      "name": "HN Format"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "link",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        144
+      ],
+      "id": "890f7b29-9d4d-4002-9796-e82e57d6b8c4",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "sortDate",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        0
+      ],
+      "id": "828eb2a3-d3b7-4c33-a8e8-5fd2a6ad058d",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2a1c647-1829-47b8-8586-410396ca085e",
+              "name": "sortDate",
+              "value": "={{ new Date($json.pubDate).toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1152,
+        -16
+      ],
+      "id": "029bf9df-f097-4870-b103-91cd901de212",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "maxItems": 25
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        0
+      ],
+      "id": "8313e72c-cb26-4786-b2bb-3dc4e8c5db58",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        0
+      ],
+      "id": "e8e575e4-5e3c-4054-bcdd-40130cd67096",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI news editor. Below are 25 recent news items as JSON.\nPick the 5 most important and relevant AI stories.\nFor each, write ONE short line summary and include its link.\nFormat exactly:\n1. Title - one line summary - link\nReturn only the 5 lines, nothing else.\n\nNews:\n{{ JSON.stringify($json.data) }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2176,
+        0
+      ],
+      "id": "7c814112-36d8-4b52-aec3-7286b46ea737",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2304,
+        224
+      ],
+      "id": "a1c0e9f8-622a-456a-abf0-5db79c69fd2b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FSCC1Ggp5iRIz2dz",
+          "name": "Gemini MRS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8784301135",
+        "text": "=AI News Digest\n{{ $json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2544,
+        0
+      ],
+      "id": "a5391103-4b98-49d2-b3ba-a8c0b2c86224",
+      "name": "Send a text message",
+      "webhookId": "b583ceca-1b2e-413e-b7d5-e4d4283dbc66",
+      "credentials": {
+        "telegramApi": {
+          "id": "XGgRtv5fsa1rF1iT",
+          "name": "Telegram MRS Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "danishayu18@gmail.com",
+        "subject": "AI News Digest",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2704,
+        336
+      ],
+      "id": "751b16fa-89da-4eb3-ad48-6d4eaed27ac0",
+      "name": "Send a message",
+      "webhookId": "f640ae2a-3354-4176-b964-33a0f2a25315",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "j3SFC7TJYCRtHvmY",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS HackerNews",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS HuggingFace",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS MIT",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP HN AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS HackerNews": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "RSS MIT": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS HuggingFace": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "HTTP HN AI": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "HN Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HN Format": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Istanbul",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "versionId": "56044793-c01d-4b44-a2f5-d692ef1e2357",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f753f71bb3374a9618f02a03c74dfb72ae1deab590b574721bf09e33748f132"
+  },
+  "nodeGroups": [],
+  "id": "kU1N0Za3w4FagrL1",
+  "tags": []
+}
