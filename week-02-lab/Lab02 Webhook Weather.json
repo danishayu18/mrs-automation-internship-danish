@@ -1,0 +1,184 @@
+{
+  "name": "Lab02 Webhook Weather",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "weather",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "15b07ae0-8b44-4673-98a0-2e7afe78ea63",
+      "name": "Webhook",
+      "webhookId": "22525bc1-1c7f-4966-b3ba-05edb458bcd1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cities = {\n  lahore:  { city: 'Lahore',  latitude: 31.5204, longitude: 74.3587 },\n  karachi: { city: 'Karachi', latitude: 24.8607, longitude: 67.0011 },\n  okara:   { city: 'Okara',   latitude: 30.8138, longitude: 73.4534 },\n};\n\nconst input = String($input.first().json.body?.city ?? '').trim().toLowerCase();\nconst found = Object.hasOwn(cities, input);\n\nreturn [{\n  json: found\n    ? { found, ...cities[input] }\n    : { found, city: input }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4546decf-81ed-4b4f-9329-0c768a5362b1",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "068f3808-0bb4-4f81-a7b2-dac84b3cfcbe",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        400,
+        -16
+      ],
+      "id": "93dcf852-b295-4522-805d-5f53b5098f97",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude={{ $json.latitude }}&longitude={{ $json.longitude }}&current=temperature_2m&timezone=auto",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        624,
+        -112
+      ],
+      "id": "bac71bc4-c9d1-4372-91f1-58fdc7e5dc55",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { city: $('Code in JavaScript').item.json.city, temperature: $json.current.temperature_2m, time: $json.current.time } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        848,
+        -112
+      ],
+      "id": "45187ae1-1b5e-427a-9923-d0f73c8ea59a",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"City not found\",\n  \"supported_cities\": [\"Lahore\", \"Karachi\", \"Okara\"]\n}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        624,
+        80
+      ],
+      "id": "4a6c3b2d-8769-4a02-b15f-851ea74a8b3e",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "9fc2143a-cc8f-4f0e-a2ce-bfd309a0dca1",
+  "meta": {
+    "instanceId": "0f753f71bb3374a9618f02a03c74dfb72ae1deab590b574721bf09e33748f132"
+  },
+  "nodeGroups": [],
+  "id": "JgjJCH3v3yWAonVZ",
+  "tags": []
+}
