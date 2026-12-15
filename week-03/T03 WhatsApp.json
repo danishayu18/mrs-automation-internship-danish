@@ -1,0 +1,642 @@
+{
+  "name": "T03 WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "842c3641-ffa0-47ec-b5b8-739245bf1beb",
+              "name": "apiUrl",
+              "value": "https://7107.api.greenapi.com",
+              "type": "string"
+            },
+            {
+              "id": "4a6c9923-954f-416e-8428-6645bcc1b1ff",
+              "name": "idInstance",
+              "value": "710722844719",
+              "type": "string"
+            },
+            {
+              "id": "9d8970a6-cd8f-4ad6-abea-240a39380876",
+              "name": "apiTokenInstance",
+              "value": "2cb05b9d6223483bbfa827f3b4059c794da2e0acb4b246509d",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        144,
+        0
+      ],
+      "id": "a4fd383e-2026-4585-875a-78f5121f3f37",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.apiUrl }}/waInstance{{ $json.idInstance }}/sendMessage/{{ $json.apiTokenInstance }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"chatId\": \"905411855069@c.us\",\n  \"message\": \"Test from n8n\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        304,
+        -96
+      ],
+      "id": "e12f5d4f-b6fa-4170-8a69-97a0733e13d8",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Config').item.json.apiUrl }}/waInstance{{ $('Config').item.json.idInstance }}/receiveNotification/{{ $('Config').item.json.apiTokenInstance }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        304,
+        144
+      ],
+      "id": "e70f2142-f93f-4af6-9168-dc2a6f36f11e",
+      "name": "Receive Notification"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Config').item.json.apiUrl }}/waInstance{{ $('Config').item.json.idInstance }}/deleteNotification/{{ $('Config').item.json.apiTokenInstance }}/{{ $('Receive Notification').item.json.receiptId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2096,
+        416
+      ],
+      "id": "c65a6d03-d635-4547-96e6-13b1ba99a982",
+      "name": "Delete Notification"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f22afd97-c678-4c69-808c-c3c79be7ef9d",
+              "leftValue": "={{ $json.receiptId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        480,
+        144
+      ],
+      "id": "9f7f206c-eb3e-4d1f-a154-54b5741cdb33",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3ef8f2be-1c9c-49fd-a7c9-2b5f704e084a",
+              "leftValue": "={{ $json.body.typeWebhook }}",
+              "rightValue": "incomingMessageReceived",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "6a825afd-31f2-485e-a132-808b8c9dc643",
+              "leftValue": "={{ $json.body.messageData.typeMessage }}",
+              "rightValue": "textMessage",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        656,
+        320
+      ],
+      "id": "f396fc71-95d1-49d5-bc16-7f552c2423ca",
+      "name": "Is Text Message"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fj00n6qXziNjJvbBr27LOYmwuBkb81Dj00_NOm9ijSw",
+          "mode": "list",
+          "cachedResultName": "WA Bot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fj00n6qXziNjJvbBr27LOYmwuBkb81Dj00_NOm9ijSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fj00n6qXziNjJvbBr27LOYmwuBkb81Dj00_NOm9ijSw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        128
+      ],
+      "id": "d90d02c4-2421-4681-8957-9f47b88caf62",
+      "name": "Get row(s) in sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nQQRArxUAfyvRoJZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const faq = $input.all()\n  .map(i => `Q: ${i.json.Questions}\\nA: ${i.json.Answers}`)\n  .join('\\n\\n');\n\nreturn [{ json: { faq } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        128
+      ],
+      "id": "29746750-00e1-430e-8c7c-8e34c646d372",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Question: {{ $('Is Text Message').item.json.body.messageData.textMessageData.textMessage }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are the WhatsApp assistant of MRS internship. Answer ONLY using the FAQ below. Keep the answer short and polite. If the user only greets (hello, hi, salam), reply: Hello! How can I help you about the MRS internship? If the answer is not in the FAQ, reply exactly: NOT_FOUND\n\nFAQ:\n{{ $json.faq }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1168,
+        128
+      ],
+      "id": "49a4a753-e285-4d27-b3e7-18642adc3c55",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        -64
+      ],
+      "id": "b417f9dc-b8fe-4807-ac19-4b9972668100",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FSCC1Ggp5iRIz2dz",
+          "name": "Gemini MRS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d8221dd6-7a59-44ff-b1be-978c53d59be8",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "NOT_FOUND",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1456,
+        128
+      ],
+      "id": "63a3d217-42f4-453b-be30-0cff71eac38d",
+      "name": "Not Found?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').item.json.apiUrl }}/waInstance{{ $('Config').item.json.idInstance }}/sendMessage/{{ $('Config').item.json.apiTokenInstance }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chatId\": \"{{ $('Is Text Message').item.json.body.senderData.chatId }}\",\n  \"message\": \"Thanks, our team will reply soon.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1616,
+        0
+      ],
+      "id": "991873dc-dd11-493b-8b1b-27974ebf4f0b",
+      "name": "Send Fallback"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1fj00n6qXziNjJvbBr27LOYmwuBkb81Dj00_NOm9ijSw",
+          "mode": "list",
+          "cachedResultName": "WA Bot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fj00n6qXziNjJvbBr27LOYmwuBkb81Dj00_NOm9ijSw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2106398528,
+          "mode": "list",
+          "cachedResultName": "Unanswered",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fj00n6qXziNjJvbBr27LOYmwuBkb81Dj00_NOm9ijSw/edit#gid=2106398528"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now }}",
+            "Sender": "={{ $('Is Text Message').item.json.body.senderData.chatId }}",
+            "Question": "={{ $('Is Text Message').item.json.body.messageData.textMessageData.textMessage }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sender",
+              "displayName": "Sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Question",
+              "displayName": "Question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1776,
+        0
+      ],
+      "id": "3592f569-eeb8-4980-95fc-2b875ee13f7b",
+      "name": "Log Unanswered",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nQQRArxUAfyvRoJZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').item.json.apiUrl }}/waInstance{{ $('Config').item.json.idInstance }}/sendMessage/{{ $('Config').item.json.apiTokenInstance }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chatId\": \"905411855069@c.us\",\n  \"message\": \"New unanswered question: {{ $('Is Text Message').item.json.body.messageData.textMessageData.textMessage }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        0
+      ],
+      "id": "a6843c8b-9181-4064-9065-0a1449ecec30",
+      "name": "Staff Alert"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').item.json.apiUrl }}/waInstance{{ $('Config').item.json.idInstance }}/sendMessage/{{ $('Config').item.json.apiTokenInstance }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chatId",
+              "value": "={{ $('Is Text Message').item.json.body.senderData.chatId }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $('Basic LLM Chain').item.json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1744,
+        304
+      ],
+      "id": "eede43c3-13e3-44ad-808c-b7f9848b843f",
+      "name": "Send Answer"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "4d9e8e42-16b7-4a2f-b8c8-5d497d08b314",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Receive Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "Receive Notification": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Is Text Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Text Message": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Not Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not Found?": {
+      "main": [
+        [
+          {
+            "node": "Send Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Fallback": {
+      "main": [
+        [
+          {
+            "node": "Log Unanswered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Unanswered": {
+      "main": [
+        [
+          {
+            "node": "Staff Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Answer": {
+      "main": [
+        [
+          {
+            "node": "Delete Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Staff Alert": {
+      "main": [
+        [
+          {
+            "node": "Delete Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "e155f5a2-0f08-41cd-a75c-cbfc068da263",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f753f71bb3374a9618f02a03c74dfb72ae1deab590b574721bf09e33748f132"
+  },
+  "nodeGroups": [],
+  "id": "L9nsbsKxyXF3G8a9",
+  "tags": []
+}
