@@ -1,0 +1,313 @@
+{
+  "name": "T04 Drafts",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "dfb73ce1-06a7-4874-90a1-e1a55b87f552",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "efc7106c-0a5a-43b6-b9dc-d4034afd6885",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1RLUQr1CjfRRsSLmcPvDGh1cDNCoKHanbhNwk3awmLiA/edit?gid=849326852#gid=849326852",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 849326852,
+          "mode": "list",
+          "cachedResultName": "test_data.csv",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLUQr1CjfRRsSLmcPvDGh1cDNCoKHanbhNwk3awmLiA/edit#gid=849326852"
+        },
+        "options": {}
+      },
+      "id": "e59035ad-71eb-446f-bafa-4e97c972c633",
+      "name": "Get Ideas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        96
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nQQRArxUAfyvRoJZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You write social media content for Muslim Revive Skills (MRS).\nTopic: {{ $json.Topic }}\nReturn ONLY valid JSON, no markdown, with exactly these keys:\n{\"linkedin_post\": \"80-150 words, professional, ends with 3 hashtags\", \"fb_caption\": \"under 40 words, friendly\"}\nDo not invent facts, numbers or names."
+      },
+      "id": "a9c6928e-35c8-4923-a390-fbc804a09f34",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "id": "cf26d167-108c-4926-8001-890566e1592b",
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        464,
+        320
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FSCC1Ggp5iRIz2dz",
+          "name": "Gemini MRS"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const row = $('Get Ideas').item.json;\ntry {\n  const clean = $json.text.replace(/```json|```/g, '').trim();\n  const d = JSON.parse(clean);\n  if (!d.linkedin_post || !d.fb_caption) throw new Error('Missing key');\n  return { json: { row_number: row.row_number, LinkedInPost: d.linkedin_post, FBCaption: d.fb_caption, Status: 'Draft', Note: '' } };\n} catch (e) {\n  return { json: { row_number: row.row_number, LinkedInPost: '', FBCaption: '', Status: 'ParseError', Note: e.message } };\n}"
+      },
+      "id": "9ab2cdbb-4818-4cbf-86d7-1071f1bf4343",
+      "name": "Parse JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1RLUQr1CjfRRsSLmcPvDGh1cDNCoKHanbhNwk3awmLiA/edit?gid=849326852#gid=849326852",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 849326852,
+          "mode": "list",
+          "cachedResultName": "test_data.csv",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLUQr1CjfRRsSLmcPvDGh1cDNCoKHanbhNwk3awmLiA/edit#gid=849326852"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "FBCaption": "={{ $json.FBCaption }}",
+            "Status": "={{ $json.Status }}",
+            "Note": "={{ $json.Note }}",
+            "LinkedInPost": "={{ $json.LinkedInPost }}",
+            "row_number": "={{ $json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedInPost",
+              "displayName": "LinkedInPost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FBCaption",
+              "displayName": "FBCaption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PostedAt",
+              "displayName": "PostedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "362d8b9f-6318-4405-bade-509c17db027e",
+      "name": "Save Draft",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1024,
+        96
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nQQRArxUAfyvRoJZ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Get Ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Ideas": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Parse JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse JSON": {
+      "main": [
+        [
+          {
+            "node": "Save Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "6b5f1143-5c00-42c5-935a-e1676ea73aa3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f753f71bb3374a9618f02a03c74dfb72ae1deab590b574721bf09e33748f132"
+  },
+  "nodeGroups": [],
+  "id": "nMz5uvzUm5Pzczw0",
+  "tags": []
+}
